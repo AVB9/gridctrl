@@ -3,22 +3,23 @@ import mqtt from "mqtt";
 import { ArrowDown, ArrowUp, Download, Moon, Sun } from "lucide-react";
 
 const CHANNELS = [
-  { ch: 0, gpio: "GPIO 27", name: "Luminor 3W LED", nominalW: 3.0 },
-  { ch: 1, gpio: "GPIO 26", name: "AVC 12V Fan", nominalW: 8.4 },
-  { ch: 2, gpio: "GPIO 25", name: "RS-555 Motor", nominalW: 10.2 },
+  { ch: 0, gpio: "GPIO 26", name: "LOAD 1", nominalW: 1.2 },
+  { ch: 1, gpio: "GPIO 25", name: "LOAD 2", nominalW: 1.8 },
+  { ch: 2, gpio: "GPIO 33", name: "LOAD 3", nominalW: 2.5 },
+  { ch: 3, gpio: "GPIO 32", name: "LOAD 4", nominalW: 3.6 },
 ];
 
 const MAX_POINTS = 60;
 const HYSTERESIS_W = 1.5;
 const HEARTBEAT_TIMEOUT_MS = 5000;
-const DEFAULT_BUDGET_W = 15.0;
-const MIN_BUDGET_W = 3.0;
-const MAX_BUDGET_W = 30.0;
+const DEFAULT_BUDGET_W = 10.0;
+const MIN_BUDGET_W = 1.0;
+const MAX_BUDGET_W = 24.0;
 
 export default function App() {
   const [theme, setTheme] = useState(() => localStorage.getItem("slm-theme") || "light");
-  const [topicInput, setTopicInput] = useState("smartload/gridctrl");
-  const [activeTopic, setActiveTopic] = useState("smartload/gridctrl");
+  const [topicInput, setTopicInput] = useState("smartload/demo01");
+  const [activeTopic, setActiveTopic] = useState("smartload/demo01");
   const [brokerConnected, setBrokerConnected] = useState(false);
   const [lastPacketMs, setLastPacketMs] = useState(0);
   const [nowMs, setNowMs] = useState(Date.now());
@@ -29,9 +30,10 @@ export default function App() {
     power: 0.0,
     limit: DEFAULT_BUDGET_W,
     effLimit: DEFAULT_BUDGET_W,
-    prio: [0, 1, 2],
-    relays: [1, 1, 1],
-    shed: [0, 0, 0],
+    mode: "AUTO",
+    prio: [0, 1, 2, 3],
+    relays: [1, 1, 1, 1],
+    shed: [0, 0, 0, 0],
     alert: "Awaiting ESP32 telemetry",
   });
 
@@ -39,7 +41,7 @@ export default function App() {
   const [isLimitDirty, setIsLimitDirty] = useState(false);
   const [pendingLimit, setPendingLimit] = useState(null);
 
-  const [draftPrio, setDraftPrio] = useState([0, 1, 2]);
+  const [draftPrio, setDraftPrio] = useState([0, 1, 2, 3]);
   const [isPrioDirty, setIsPrioDirty] = useState(false);
 
   const [p1ArmedCh, setP1ArmedCh] = useState(null);
@@ -119,7 +121,7 @@ export default function App() {
         const nextPrio =
           Array.isArray(data.prio) && data.prio.length === CHANNELS.length
             ? data.prio
-            : [0, 1, 2];
+            : [0, 1, 2, 3];
 
         const next = {
           voltage: Number(data.voltage ?? 12.0),
@@ -127,15 +129,16 @@ export default function App() {
           power: Number(data.power ?? 0.0),
           limit: nextLimit,
           effLimit: nextEffLimit,
+          mode: data.mode || "AUTO",
           prio: nextPrio,
           relays:
             Array.isArray(data.relays) && data.relays.length >= CHANNELS.length
               ? data.relays.slice(0, CHANNELS.length)
-              : [1, 1, 1],
+              : [1, 1, 1, 1],
           shed:
             Array.isArray(data.shed) && data.shed.length >= CHANNELS.length
               ? data.shed.slice(0, CHANNELS.length)
-              : [0, 0, 0],
+              : [0, 0, 0, 0],
           alert: data.alert || "System nominal",
         };
 
@@ -228,9 +231,9 @@ export default function App() {
       const peakPlot = Math.max(
         telemetry.effLimit,
         ...history.map((pt) => pt.p),
-        22
+        11
       );
-      const maxW = Math.max(25, Math.ceil((peakPlot + 3) / 5) * 5);
+      const maxW = Math.max(12, Math.ceil((peakPlot + 2) / 2) * 2);
 
       ctx.clearRect(0, 0, w, h);
 
@@ -239,7 +242,7 @@ export default function App() {
       ctx.font = '10px "JetBrains Mono", monospace';
       ctx.lineWidth = 1;
 
-      const stepW = maxW <= 30 ? 5 : 10;
+      const stepW = maxW <= 16 ? 2 : maxW <= 30 ? 5 : 10;
       for (let v = 0; v <= maxW; v += stepW) {
         const y = pad.top + ch - (v / maxW) * ch;
         ctx.beginPath();
@@ -667,7 +670,21 @@ export default function App() {
               )}
             </div>
 
-            <div className="btn-row" style={{ marginTop: "14px" }}>
+            <div className="btn-row" style={{ marginTop: "12px" }}>
+              {["AUTO", "PEAK", "MANUAL"].map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  className={`btn sm ${telemetry.mode === m ? "" : "sec"}`}
+                  style={{ flex: 1 }}
+                  onClick={() => sendCmd(`MODE:${m}`)}
+                >
+                  {m}
+                </button>
+              ))}
+            </div>
+
+            <div className="btn-row" style={{ marginTop: "12px" }}>
               <button
                 type="button"
                 className="btn danger"

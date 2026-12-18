@@ -1,119 +1,144 @@
 {
   "version": 1,
-  "author": "Atharva Bedarkar — GridCtrl",
+  "author": "Atharva Bedarkar — Smart Load Management",
   "editor": "wokwi",
   "parts": [
     {
       "type": "wokwi-text",
       "id": "lbl_esp",
-      "top": -16,
-      "left": -24,
+      "top": -26,
+      "left": -28,
       "attrs": { "text": "ESP32 CONTROLLER" }
     },
     {
       "type": "board-esp32-devkit-c-v4",
       "id": "esp",
-      "top": 20,
-      "left": -10,
+      "top": 10,
+      "left": -20,
       "attrs": {}
     },
     {
       "type": "wokwi-text",
       "id": "lbl_relays",
-      "top": -96,
+      "top": -128,
       "left": 185,
-      "attrs": { "text": "3-CH RELAY STAGE (D25 / D26 / D27)" }
+      "attrs": { "text": "4-CH RELAY STAGE (NO SWITCHED)" }
     },
     {
       "type": "wokwi-relay-module",
       "id": "relay1",
-      "top": -60,
-      "left": 195,
+      "top": -90,
+      "left": 190,
       "attrs": {}
     },
     {
       "type": "wokwi-relay-module",
       "id": "relay2",
-      "top": 55,
-      "left": 195,
+      "top": 20,
+      "left": 190,
       "attrs": {}
     },
     {
       "type": "wokwi-relay-module",
       "id": "relay3",
-      "top": 170,
-      "left": 195,
+      "top": 130,
+      "left": 190,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-relay-module",
+      "id": "relay4",
+      "top": 240,
+      "left": 190,
       "attrs": {}
     },
     {
       "type": "wokwi-text",
       "id": "lbl_loads",
-      "top": -96,
-      "left": 380,
-      "attrs": { "text": "LOADS (P1 -> P3)" }
+      "top": -128,
+      "left": 385,
+      "attrs": { "text": "LOADS (LOAD 1 -> LOAD 4)" }
     },
     {
       "type": "wokwi-resistor",
       "id": "r1",
-      "top": -34,
-      "left": 375,
+      "top": -64,
+      "left": 370,
       "attrs": { "value": "220" }
     },
     {
       "type": "wokwi-led",
       "id": "led1",
-      "top": -64,
-      "left": 465,
-      "attrs": { "color": "orange", "label": "P1 (D25): RS-555 10.2W" }
+      "top": -94,
+      "left": 460,
+      "attrs": { "color": "green", "label": "LOAD 1" }
     },
     {
       "type": "wokwi-resistor",
       "id": "r2",
-      "top": 81,
-      "left": 375,
+      "top": 46,
+      "left": 370,
       "attrs": { "value": "220" }
     },
     {
       "type": "wokwi-led",
       "id": "led2",
-      "top": 51,
-      "left": 465,
-      "attrs": { "color": "cyan", "label": "P2 (D26): FAN 8.4W" }
+      "top": 16,
+      "left": 460,
+      "attrs": { "color": "white", "label": "LOAD 2" }
     },
     {
       "type": "wokwi-resistor",
       "id": "r3",
-      "top": 196,
-      "left": 375,
-      "attrs": { "value": "270" }
+      "top": 156,
+      "left": 370,
+      "attrs": { "value": "220" }
     },
     {
       "type": "wokwi-led",
       "id": "led3",
-      "top": 166,
-      "left": 465,
-      "attrs": { "color": "green", "label": "P3 (D27): LED 3W" }
+      "top": 126,
+      "left": 460,
+      "attrs": { "color": "cyan", "label": "LOAD 3" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r4",
+      "top": 266,
+      "left": 370,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led4",
+      "top": 236,
+      "left": 460,
+      "attrs": { "color": "orange", "label": "LOAD 4" }
     }
   ],
   "connections": [
     [ "esp:TX", "$serialMonitor:RX", "", [] ],
     [ "esp:RX", "$serialMonitor:TX", "", [] ],
 
-    [ "esp:5V", "relay1:VCC", "red", [ "h-14", "v-220", "h195" ] ],
-    [ "relay1:VCC", "relay2:VCC", "red", [ "h-18", "v115" ] ],
-    [ "relay2:VCC", "relay3:VCC", "red", [ "h-18", "v115" ] ],
+    [ "esp:5V", "relay1:VCC", "red", [ "h-12", "v-260", "h180" ] ],
+    [ "relay1:VCC", "relay2:VCC", "red", [ "h-18", "v110" ] ],
+    [ "relay2:VCC", "relay3:VCC", "red", [ "h-18", "v110" ] ],
+    [ "relay3:VCC", "relay4:VCC", "red", [ "h-18", "v110" ] ],
 
     [ "relay1:VCC", "relay1:COM", "red", [ "h-18", "v-28", "h170", "v28" ] ],
-    [ "relay1:COM", "relay2:COM", "red", [ "h18", "v115" ] ],
-    [ "relay2:COM", "relay3:COM", "red", [ "h18", "v115" ] ],
+    [ "relay1:COM", "relay2:COM", "red", [ "h18", "v110" ] ],
+    [ "relay2:COM", "relay3:COM", "red", [ "h18", "v110" ] ],
+    [ "relay3:COM", "relay4:COM", "red", [ "h18", "v110" ] ],
 
-    [ "esp:GND.2", "relay1:GND", "black", [ "h28", "v-85" ] ],
-    [ "relay1:GND", "relay2:GND", "black", [ "h-10", "v115" ] ],
-    [ "relay2:GND", "relay3:GND", "black", [ "h-10", "v115" ] ],
+    [ "esp:GND.2", "relay1:GND", "black", [ "h28", "v-105" ] ],
+    [ "relay1:GND", "relay2:GND", "black", [ "h-10", "v110" ] ],
+    [ "relay2:GND", "relay3:GND", "black", [ "h-10", "v110" ] ],
+    [ "relay3:GND", "relay4:GND", "black", [ "h-10", "v110" ] ],
 
-    [ "esp:25", "relay1:IN", "green", [ "h-36", "v-175", "h215" ] ],
-    [ "esp:26", "relay2:IN", "blue", [ "h-46", "v-70", "h225" ] ],
-    [ "esp:27", "relay3:IN", "orange", [ "h-56", "v35", "h235" ] ],
+    [ "esp:26", "relay1:IN", "green", [ "h-34", "v-215", "h210" ] ],
+    [ "esp:25", "relay2:IN", "blue", [ "h-44", "v-125", "h220" ] ],
+    [ "esp:33", "relay3:IN", "gold", [ "h-54", "v-15", "h230" ] ],
+    [ "esp:32", "relay4:IN", "purple", [ "h-64", "v110", "h240" ] ],
 
     [ "relay1:NO", "r1:1", "orange", [ "h20" ] ],
     [ "r1:2", "led1:A", "orange", [ "h0" ] ],
@@ -121,10 +146,13 @@
     [ "r2:2", "led2:A", "orange", [ "h0" ] ],
     [ "relay3:NO", "r3:1", "orange", [ "h20" ] ],
     [ "r3:2", "led3:A", "orange", [ "h0" ] ],
+    [ "relay4:NO", "r4:1", "orange", [ "h20" ] ],
+    [ "r4:2", "led4:A", "orange", [ "h0" ] ],
 
-    [ "led1:C", "led2:C", "black", [ "v16", "h52", "v115" ] ],
-    [ "led2:C", "led3:C", "black", [ "v16", "h52", "v115" ] ],
-    [ "led3:C", "esp:GND.3", "black", [ "v44", "h-395", "v-125" ] ]
+    [ "led1:C", "led2:C", "black", [ "v16", "h52", "v110" ] ],
+    [ "led2:C", "led3:C", "black", [ "v16", "h52", "v110" ] ],
+    [ "led3:C", "led4:C", "black", [ "v16", "h52", "v110" ] ],
+    [ "led4:C", "esp:GND.3", "black", [ "v44", "h-395", "v-135" ] ]
   ],
   "dependencies": {}
 }
