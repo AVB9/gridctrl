@@ -50,21 +50,21 @@
       "id": "lbl_loads",
       "top": -96,
       "left": 380,
-      "attrs": { "text": "LOADS (P3 -> P1)" }
+      "attrs": { "text": "LOADS (P1 -> P3)" }
     },
     {
       "type": "wokwi-resistor",
       "id": "r1",
       "top": -34,
       "left": 375,
-      "attrs": { "value": "270" }
+      "attrs": { "value": "220" }
     },
     {
       "type": "wokwi-led",
       "id": "led1",
       "top": -64,
       "left": 465,
-      "attrs": { "color": "green", "label": "CH1 (P3): LED 3W" }
+      "attrs": { "color": "orange", "label": "P1 (D25): RS-555 10.2W" }
     },
     {
       "type": "wokwi-resistor",
@@ -78,21 +78,21 @@
       "id": "led2",
       "top": 51,
       "left": 465,
-      "attrs": { "color": "cyan", "label": "CH2 (P2): FAN 8.4W" }
+      "attrs": { "color": "cyan", "label": "P2 (D26): FAN 8.4W" }
     },
     {
       "type": "wokwi-resistor",
       "id": "r3",
       "top": 196,
       "left": 375,
-      "attrs": { "value": "220" }
+      "attrs": { "value": "270" }
     },
     {
       "type": "wokwi-led",
       "id": "led3",
       "top": 166,
       "left": 465,
-      "attrs": { "color": "orange", "label": "CH3 (P1): RS-555 10.2W" }
+      "attrs": { "color": "green", "label": "P3 (D27): LED 3W" }
     }
   ],
   "connections": [

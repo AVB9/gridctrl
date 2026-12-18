@@ -18,7 +18,7 @@ const char* MQTT_BROKER  = "broker.hivemq.com";
 const uint16_t MQTT_PORT = 1883;
 const char* TOPIC_PREFIX = "smartload/gridctrl";
 
-const uint8_t RELAY_PINS[3]   = { 25, 26, 27 };
+const uint8_t RELAY_PINS[3]   = { 27, 26, 25 };  // D27=LED (P3), D26=Fan (P2), D25=RS-555 (P1)
 const char*   LOAD_NAMES[3]   = { "Luminor LED", "CPU Fan", "RS-555 Motor" };
 const float   LOAD_WATTS[3]   = { 3.0f, 8.4f, 10.2f };  // Sum = 21.6 W
 const bool    RELAY_ACTIVE_LOW = false;                 // Wokwi relay module is active-HIGH

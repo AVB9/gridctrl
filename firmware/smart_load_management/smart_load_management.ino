@@ -24,8 +24,8 @@ const char* MQTT_BROKER   = "broker.hivemq.com";
 const uint16_t MQTT_PORT  = 1883;
 const char* TOPIC_PREFIX  = "smartload/gridctrl";  // Match dashboard footer TOPIC
 
-// Relay pins (D25 = CH1 LED, D26 = CH2 Fan, D27 = CH3 Motor/Fan2)
-const uint8_t RELAY_PINS[3] = { 25, 26, 27 };
+// Relay pins (D27 = CH1 LED [P3], D26 = CH2 Fan [P2], D25 = CH3 RS-555 [P1])
+const uint8_t RELAY_PINS[3] = { 27, 26, 25 };
 #define RELAY_ON             LOW     // Change to HIGH if your relay board is active-HIGH
 #define RELAY_OFF            HIGH
 #define RELAY_USE_HIGHZ_OFF  false   // Set true if 3.3V HIGH doesn't fully turn off a 5V active-LOW relay

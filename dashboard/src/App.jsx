@@ -3,9 +3,9 @@ import mqtt from "mqtt";
 import { ArrowDown, ArrowUp, Download, Moon, Sun } from "lucide-react";
 
 const CHANNELS = [
-  { ch: 0, gpio: "GPIO 25", name: "Luminor 3W LED", nominalW: 3.0 },
+  { ch: 0, gpio: "GPIO 27", name: "Luminor 3W LED", nominalW: 3.0 },
   { ch: 1, gpio: "GPIO 26", name: "AVC 12V Fan", nominalW: 8.4 },
-  { ch: 2, gpio: "GPIO 27", name: "RS-555 Motor", nominalW: 10.2 },
+  { ch: 2, gpio: "GPIO 25", name: "RS-555 Motor", nominalW: 10.2 },
 ];
 
 const MAX_POINTS = 60;
