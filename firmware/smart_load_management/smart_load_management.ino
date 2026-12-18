@@ -47,9 +47,9 @@ const float CAL_FACTOR      = 1.00f;  // I_psu / I_esp at all-loads-ON
 // Measured per-channel nominal currents (Amps) from Bench Check #2
 // Used for: (a) SENSOR_ESTIMATED mode, and (b) safe staggered restore headroom check
 float I_CH_NOMINAL[3] = {
-  0.015f,  // CH1 (D25): Luminor LED + 270 Ohm (~0.18 W)
+  0.015f,  // CH1 (D25): Luminor LED + 270 Ohm (~0.18 W) — measured at 12V
   0.700f,  // CH2 (D26): Fan 1 (~8.4 W) — UPDATE after bench measurement
-  0.850f   // CH3 (D27): Heavy load / Fan 2 (~10.2 W) — UPDATE after bench measurement
+  0.500f   // CH3 (D27): RS-555 DC Motor (~6.00 W) — measured at 12V
 };
 
 // Energy Budget & edge protection parameters
