@@ -16,7 +16,7 @@ const int   WIFI_CHANNEL = 6;
 
 const char* MQTT_BROKER  = "broker.hivemq.com";
 const uint16_t MQTT_PORT = 1883;
-const char* TOPIC_PREFIX = "smartload/demo01";
+const char* TOPIC_PREFIX = "smartload/gridctrl";
 
 const uint8_t RELAY_PINS[3]   = { 25, 26, 27 };
 const char*   LOAD_NAMES[3]   = { "Luminor LED", "CPU Fan", "RS-555 Motor" };

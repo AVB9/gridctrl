@@ -17,8 +17,8 @@ const MAX_BUDGET_W = 30.0;
 
 export default function App() {
   const [theme, setTheme] = useState(() => localStorage.getItem("slm-theme") || "light");
-  const [topicInput, setTopicInput] = useState("smartload/demo01");
-  const [activeTopic, setActiveTopic] = useState("smartload/demo01");
+  const [topicInput, setTopicInput] = useState("smartload/gridctrl");
+  const [activeTopic, setActiveTopic] = useState("smartload/gridctrl");
   const [brokerConnected, setBrokerConnected] = useState(false);
   const [lastPacketMs, setLastPacketMs] = useState(0);
   const [nowMs, setNowMs] = useState(Date.now());

@@ -22,7 +22,7 @@ const char* WIFI_SSID     = "YOUR_HOTSPOT_SSID";
 const char* WIFI_PASS     = "YOUR_HOTSPOT_PASS";
 const char* MQTT_BROKER   = "broker.hivemq.com";
 const uint16_t MQTT_PORT  = 1883;
-const char* TOPIC_PREFIX  = "smartload/demo01";  // Match dashboard footer TOPIC
+const char* TOPIC_PREFIX  = "smartload/gridctrl";  // Match dashboard footer TOPIC
 
 // Relay pins (D25 = CH1 LED, D26 = CH2 Fan, D27 = CH3 Motor/Fan2)
 const uint8_t RELAY_PINS[3] = { 25, 26, 27 };
