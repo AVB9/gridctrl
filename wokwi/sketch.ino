@@ -7,6 +7,7 @@
  * Starts at 24.0 W budget (all 3 loads ON = 21.6 W). Lower budget on GridCtrl to demo P3 -> P2 -> P1 shedding.
  */
 
+#include <Arduino.h>
 #include <WiFi.h>
 #include <PubSubClient.h>
 
