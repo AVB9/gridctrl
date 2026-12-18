@@ -36,7 +36,7 @@ const uint8_t RELAY_PINS[3] = { 25, 26, 27 };
 #define SENSOR_INA219     2   // Plan A: INA219 I2C (D21 SDA, D22 SCL)
 #define SENSOR_ACS712     3   // Plan C: ACS712 5A via 1k/2k divider -> D34
 
-#define SENSOR_MODE       SENSOR_ESTIMATED
+#define SENSOR_MODE       SENSOR_INA219
 
 // Bench calibration constants (from Wiring_Board.html Checks)
 const float V_BUS_FIXED     = 12.0f;  // Exact PSU CH1 voltage with loads ON
@@ -48,7 +48,7 @@ const float CAL_FACTOR      = 1.00f;  // I_psu / I_esp at all-loads-ON
 // Used for: (a) SENSOR_ESTIMATED mode, and (b) safe staggered restore headroom check
 float I_CH_NOMINAL[3] = {
   0.015f,  // CH1 (D25): Luminor LED + 270 Ohm (~0.18 W) — measured at 12V
-  0.700f,  // CH2 (D26): Fan 1 (~8.4 W) — UPDATE after bench measurement
+  0.370f,  // CH2 (D26): CPU Fan (~4.44 W) — measured at 12V
   0.500f   // CH3 (D27): RS-555 DC Motor (~6.00 W) — measured at 12V
 };
 
@@ -80,8 +80,8 @@ const uint8_t PIN_ADC_CURRENT       = 34;      // ADC1_CH6 (safe with Wi-Fi ON)
 WiFiClient wifiClient;
 PubSubClient mqtt(wifiClient);
 
-// Priority order: prioOrder[0] = P1 (Protected, never auto-shed), prioOrder[2] = P3 (Shed first)
-uint8_t prioOrder[3]  = { 0, 1, 2 };
+// Priority order: prioOrder[0] = P1 (RS-555, shed last), prioOrder[1] = P2 (CPU Fan), prioOrder[2] = P3 (LED, shed first)
+uint8_t prioOrder[3]  = { 2, 1, 0 };
 bool relayState[3]    = { true, true, true };   // Desired/actual relay ON/OFF
 bool autoShed[3]      = { false, false, false }; // True if turned off by budget protection
 bool manualOff[3]     = { false, false, false }; // True if user explicitly turned OFF
@@ -186,9 +186,9 @@ void runBudgetControl(unsigned long now) {
     }
 
     if ((now - overloadStartMs >= DEBOUNCE_MS) && (now - lastActionMs >= SHED_SETTLE_MS)) {
-      // Shed lowest priority active load: rank 2 (P3) -> rank 1 (P2); NEVER shed rank 0 (P1)
+      // Shed lowest priority active load first: P3 (rank 2) -> P2 (rank 1) -> P1 (rank 0)
       bool shedDone = false;
-      for (int rank = 2; rank >= 1; rank--) {
+      for (int rank = 2; rank >= 0; rank--) {
         uint8_t ch = prioOrder[rank];
         if (relayState[ch]) {
           applyRelayHardware(ch, false);
@@ -202,15 +202,15 @@ void runBudgetControl(unsigned long now) {
         }
       }
       if (!shedDone) {
-        setAlert("P1 protected — budget exceeded");
+        setAlert("All loads shed — budget exceeded");
       }
     }
   } else {
     overloadStartMs = 0;
 
-    // Staggered restore: check highest priority shed load first (P2 before P3)
+    // Staggered restore: highest priority first (P1 -> P2 -> P3)
     if (now - lastActionMs >= RESTORE_DELAY_MS) {
-      for (int rank = 1; rank <= 2; rank++) {
+      for (int rank = 0; rank <= 2; rank++) {
         uint8_t ch = prioOrder[rank];
         if (autoShed[ch] && !relayState[ch] && !manualOff[ch]) {
           float estW = I_CH_NOMINAL[ch] * busVoltageV * RESTORE_MARGIN_MULT;
@@ -296,6 +296,26 @@ void handleCommand(const String& cmd) {
       snprintf(alertMsg, sizeof(alertMsg), "Manual CH%u %s", chNum, nextOn ? "ON" : "OFF");
       publishTelemetry();
     }
+  } else if (c == "SHED_NONCRIT") {
+    for (int rank = 1; rank <= 2; rank++) {
+      uint8_t ch = prioOrder[rank];
+      applyRelayHardware(ch, false);
+      autoShed[ch] = true;
+    }
+    lastActionMs = millis();
+    overloadStartMs = 0;
+    setAlert("Emergency shed: P2 & P3 cut");
+    publishTelemetry();
+  } else if (c == "RESET") {
+    for (uint8_t ch = 0; ch < 3; ch++) {
+      manualOff[ch] = false;
+      autoShed[ch]  = false;
+      applyRelayHardware(ch, true);
+    }
+    lastActionMs = millis();
+    overloadStartMs = 0;
+    setAlert("All loads restored");
+    publishTelemetry();
   }
 }
 
